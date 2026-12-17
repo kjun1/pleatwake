@@ -8,7 +8,6 @@ const RELIC_ART = preload("res://ui/relic_art.gd")
 const CHIPS = preload("res://ui/chips.gd")
 var state := {}
 var legal := []
-var fresh := true
 var paused := true
 var muted := false
 var offline := ""

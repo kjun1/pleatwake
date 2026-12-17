@@ -30,17 +30,10 @@ var restoring:=false
 var recovery:Array[Dictionary]=[]
 var ticket:=""
 var sent:Dictionary={}
-var run_seed:int=-1
-var actions:Array[Dictionary]=[]
-var elapsed:=0.0
-var held:={}
-var last_was_wait:=false
+const Navigation = preload("res://core/navigation.gd")
+var controls := preload("res://core/battle_input.gd").new()
 var window_active:=true
 var displayed:=""
-const PERIOD := 0.1
-const REPEAT_DELAY := 0.17
-const REPEAT_INTERVAL := 0.065
-const BUFFER_LIMIT := 3
 const REPEATABLE := ["left", "right", "soft_drop"]
 const INPUTS:={"move_left":"left","move_right":"right","flip":"flip","soft_drop":"soft_drop","hard_drop":"hard_drop","pause":"pause","mute":"mute","pick_1":"pick:0","pick_2":"pick:1","pick_3":"pick:2","pick_4":"pick:3"}
 
@@ -49,7 +42,6 @@ func _ready()->void:
 	prefs.apply_audio(audio,panel)
 	if not preview_mode: prefs.apply_window(get_window())
 	if prefs.read_error != OK: message = "Could not read preferences: " + error_string(prefs.read_error)
-	panel.fresh=false
 	panel.command_requested.connect(_choose)
 	panel.hold_changed.connect(_hold_input)
 	panel.arena.cue.connect(audio.cue)
@@ -74,25 +66,8 @@ func _send(req:Dictionary)->bool:
 	sent=req.duplicate(true)
 	return true
 
-func _page()->String:
-	if menu!="":return menu
-	match str(state.get("phase","map")):
-		"map":return "map"
-		"rest","shop","event":return "visit"
-		"won","lost":
-			return "battle" if panel.arena.ending() else "results"
-	return "battle"
-
-func _context()->String:
-	if not engaged:return "title"
-	match str(state.get("phase","map")):
-		"playing":
-			var node := preload("res://journey/route_art.gd").location(state)
-			return "boss" if node.get("kind") == "boss" else "battle"
-		"reward":return "battle" if panel.arena.ending() else "camp"
-		"won":return "battle" if panel.arena.ending() else "victory"
-		"lost":return "defeat"
-		_: return str(state.get("phase","map"))
+func _page() -> String:
+	return Navigation.page(menu, str(state.get("phase", "map")), panel.arena.ending())
 
 func _refresh(force:=false)->void:
 	var page:=_page()
@@ -102,7 +77,7 @@ func _refresh(force:=false)->void:
 		journey.present(page,state,online,Disk.exists(),profile,prefs)
 	panel.refresh_menu()
 	journey.notice(message,not online and not waiting_handshake)
-	audio.set_context(_context())
+	audio.set_context(Navigation.music(engaged, state, panel.arena.ending()))
 	audio.mix(panel.muted or not window_active,engaged and (menu!="" or panel.paused),true)
 
 func _finished_pose()->void:
@@ -127,8 +102,7 @@ func _focus_returned()->void:
 
 func _unfocus()->void:
 	window_active=false
-	_clear_input()
-	elapsed=0
+	controls.pause()
 	if engaged and menu=="" and state.get("phase") not in ["won","lost"]:
 		_open("pause")
 	else:_refresh()
@@ -140,8 +114,7 @@ func _offline(reason:String)->void:
 	exit_plan=""
 	ticket=""
 	sent={}
-	_clear_input()
-	elapsed=0
+	controls.pause()
 	panel.arena.cancel_ending()
 	audio.cancel_cues()
 	message=reason+" Reconnect to resume your last confirmed state."
@@ -157,8 +130,7 @@ func _open(id:String)->void:
 	history.append(menu)
 	menu=id
 	panel.paused=true
-	_clear_input()
-	elapsed=0
+	controls.pause()
 	_refresh(true)
 
 func _back()->void:
@@ -167,7 +139,7 @@ func _back()->void:
 		return
 	menu=history.pop_back() if not history.is_empty() else ("" if engaged else "title")
 	panel.paused=menu!="" or not window_active
-	elapsed=0
+	controls.elapsed = 0.0
 	message=""
 	_refresh(true)
 
@@ -179,8 +151,7 @@ func _title()->void:
 	exit_plan=""
 	save_due=false
 	panel.paused=true
-	_clear_input()
-	elapsed=0
+	controls.pause()
 	audio.cancel_cues()
 	_refresh(true)
 
@@ -210,8 +181,7 @@ func _request_exit(destination:String)->void:
 	exit_plan=destination
 	save_due=true
 	panel.paused=true
-	_clear_input()
-	elapsed=0
+	controls.pause()
 	message="Saving journey…"
 	_request_save()
 
@@ -337,7 +307,7 @@ func _request_error(reason:String)->void:
 	message=reason
 	exit_plan=""
 	save_due=false
-	_clear_input()
+	controls.clear_piece()
 	if restoring:
 		restoring=false
 		offline_recovery_failed()
@@ -376,7 +346,7 @@ func _observation(data:Dictionary)->void:
 				_send(origin)
 				return
 		if preview_mode:
-			engaged=true;menu="";panel.fresh=false
+			engaged=true;menu=""
 		else:
 			state=s
 			message=""
@@ -405,8 +375,6 @@ func _observation(data:Dictionary)->void:
 	elif engaged and op in ["choose_node","choose_reward","choose_visit","step"] and not preview_mode:
 		memory.tail.append(command)
 	state=s
-	run_seed=int(data.seed)
-	panel.fresh=false
 	audio.cue_map=s.cues
 	var in_well:bool=s.phase in ["playing","reward","won","lost"]
 	if in_well:
@@ -417,11 +385,11 @@ func _observation(data:Dictionary)->void:
 		panel.state={}
 		panel.legal=[]
 	if s.phase!="playing" or old.get("active")==null or s.get("active")==null or old.active.id!=s.active.id or new_run:
-		_clear_input()
+		controls.clear_piece()
 	if op=="choose_reward":
 		audio.leave_camp()
 		audio.cue("reward")
-	if s.phase!="playing":elapsed=0
+	if s.phase!="playing":controls.elapsed = 0.0
 	if engaged and not preview_mode:
 		if s.phase in ["won","lost"]:
 			save_due=not terminal_saved
@@ -430,71 +398,35 @@ func _observation(data:Dictionary)->void:
 	_refresh(new_run or op in ["choose_node","choose_visit","choose_reward","recovered"] or previous!=s.phase)
 	_request_save()
 	_dispatch()
-func _clear_input() -> void:
-	actions.clear()
-	held.clear()
-
 func _playing() -> bool:
 	return window_active and engaged and menu=="" and not restoring and exit_plan=="" and panel.phase()=="playing" and link.active and not panel.paused
 
 func _process(delta: float) -> void:
 	if not _playing():
-		elapsed=0
+		controls.elapsed = 0.0
 		return
-	# Carry the fractional frame on time. While one tick is due, stop accumulating debt.
-	if elapsed<PERIOD:
-		elapsed=PERIOD if delta>=PERIOD else minf(elapsed+delta,PERIOD+.025)
-	for action in held.keys():
-		held[action]-=delta
-		if held[action]<=0:
-			held[action]=REPEAT_INTERVAL
-			_queue_action(action,true)
+	for action in controls.advance(delta):
+		_queue_action(action, true)
 	_dispatch()
 
-func _queue_action(action: String, automatic:=false) -> void:
-	if not _playing() or ticket in ["new","load","choose_reward","snapshot"] or panel.state.active==null:
+func _queue_action(action: String, automatic := false) -> void:
+	if not _playing() or ticket in ["new", "load", "choose_reward", "snapshot"] or panel.state.active == null:
 		return
-	if automatic:
-		# Keep at most one pending repeat per held key, even if replies are slow.
-		if actions.any(func(item): return item.action==action): return
-	else:
-		# An intentional press has priority over an unsent repeat.
-		actions=actions.filter(func(item): return not item.repeat)
-	if actions.size()<BUFFER_LIMIT and (link.pending or action in panel.legal):
-		actions.append({"id":panel.state.active.id,"action":action,"repeat":automatic})
+	controls.enqueue(action, panel.state.active.id, automatic, link.pending or action in panel.legal)
 
 func _dispatch() -> void:
-	if not _playing() or link.pending or ticket!="":
+	if not _playing() or link.pending or ticket != "":
 		return
-	while not actions.is_empty() and (actions.front().id!=panel.state.active.id or actions.front().action not in panel.legal):
-		actions.pop_front()
-	var due := elapsed>=PERIOD
-	if actions.is_empty() and not due:
-		return
-	# Alternate turns when a slow link has both gravity and a player command waiting.
-	var wait_turn := due and (actions.is_empty() or not last_was_wait)
-	var action := "wait" if wait_turn else str(actions.pop_front().action)
-	if _send({"op":"step","action":action}):
-		last_was_wait=wait_turn
-		if wait_turn:
-			elapsed-=PERIOD
-		elif action=="flip":
-			audio.cue("flip")
-
-func _end_hold(action: String) -> void:
-	held.erase(action)
-	actions=actions.filter(func(item): return not (item.repeat and item.action==action))
+	var action := controls.take(panel.state.active.id, panel.legal)
+	if not action.is_empty() and _send({"op": "step", "action": action}):
+		controls.sent(action)
+		if action == "flip": audio.cue("flip")
 
 func _hold_input(action: String, pressed: bool) -> void:
 	if not pressed:
-		_end_hold(action)
-		return
-	if not _playing() or action in held:
-		return
-	if action=="left": _end_hold("right")
-	if action=="right": _end_hold("left")
-	held[action]=REPEAT_DELAY
-	_choose(action)
+		controls.release(action)
+	elif _playing() and controls.hold(action):
+		_choose(action)
 
 func _input(event:InputEvent)->void:
 	if event is InputEventKey and event.echo:
@@ -540,8 +472,7 @@ func _choose(action:String)->void:
 		var i:=int(action.trim_prefix("pick:"))
 		if online and i>=0 and i<state.offers.size():
 			_submit({"op":"choose_reward","reward":state.offers[i].id,"battle":int(state.battle)})
-			_clear_input()
-			elapsed=0
+			controls.pause()
 		return
 	if panel.phase()=="playing" and action in ["left","right","flip","soft_drop","hard_drop"]:
 		_queue_action(action)
