@@ -56,6 +56,7 @@ jobs:
         run: |
           just setup-export
           xvfb-run -a just scene-check
+          xvfb-run -a just extension-check
       - name: Export and launch the product, not the editor
         env:
           PACKAGE_NAME: ${{ steps.package.outputs.name }}
@@ -66,6 +67,7 @@ jobs:
           tar -xzf "$PACKAGE_NAME.tar.gz" -C "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/$PACKAGE_NAME"
           test -x bin/pleatwake-player && test -s bin/pleatwake-player.pck
+          "$GITHUB_WORKSPACE/tools/godot" --headless --main-pack "$PWD/bin/pleatwake-player.pck" --script "$GITHUB_WORKSPACE/frontend/dev/check_package.gd"
           test ! -e frontend && test ! -e authoring && test ! -e bin/godot
           test -s licenses/music/CREDITS.txt && test -s licenses/music/CC-BY-3.0.txt && test -s licenses/music/CC0-1.0.txt
           xvfb-run -a -s '-screen 0 1440x900x24' "$GITHUB_WORKSPACE/tools/smoke-export.sh" "$PWD"

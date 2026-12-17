@@ -1,0 +1,28 @@
+[plans.test_pass]
+map = "test_map"
+difficulty = 0
+
+[maps.test_map]
+starts = ["thread_market"]
+
+[maps.test_map.nodes.thread_market]
+kind = "shop"
+visit = "thread_market"
+next = ["test_front"]
+
+[maps.test_map.nodes.test_front]
+kind = "boss"
+pool = "test_pool"
+coins = 1
+next = []
+
+[stage_pools]
+test_pool = [{ stage = "test_stage" }]
+
+[stages.test_stage]
+enemy = "test_foe"
+gravity = 12
+
+[enemies.test_foe]
+hp = 13
+intents = ["wing_prick"]

@@ -1,0 +1,18 @@
+[heroes.weaver]
+puzzle = "threadwork"
+hp = 21
+guard_cap = 5
+abilities = ["thread_catch"]
+
+[loadouts.weaver]
+hero = "weaver"
+deck = "twin"
+start_coins = 2
+relics = ["needle"]
+
+[decks.twin]
+patterns = ["razor", "razor"]
+
+[relics.needle]
+kind = "edge"
+damage = 5
