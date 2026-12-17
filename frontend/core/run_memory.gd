@@ -1,7 +1,7 @@
 extends RefCounted
 ## Keep the confirmed checkpoint and subsequent acknowledged inputs for reconnection.
 
-const DISK = preload("res://journey/checkpoint.gd")
+const DISK = preload("res://core/checkpoint.gd")
 var checkpoint := ""
 var tail: Array[Dictionary] = []
 var origin: Dictionary = {}

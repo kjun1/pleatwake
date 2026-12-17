@@ -2,7 +2,7 @@ extends CenterContainer
 
 signal back_requested
 signal updated(section: String)
-const Preferences = preload("res://journey/preferences.gd")
+const Preferences = preload("res://core/preferences.gd")
 var prefs: Preferences
 var capturing := ""
 var key_buttons := {}

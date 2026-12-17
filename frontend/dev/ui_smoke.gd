@@ -15,7 +15,7 @@ const WINS := {
 	{"node":"mantle_front","pairs":["","L","","","","","R","L"]}]
 }
 const NUMBER_KEYS := [KEY_1,KEY_2,KEY_3,KEY_4]
-const DISK=preload("res://journey/checkpoint.gd")
+const DISK=preload("res://core/checkpoint.gd")
 var game=preload("res://main.tscn").instantiate()
 var deadline:=0
 var seen:Dictionary={}

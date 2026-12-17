@@ -2,7 +2,7 @@ extends RefCounted
 ## Native display, keyboard and mixer preferences, independent of voyage/profile data.
 
 const PATH := "user://preferences.cfg"
-const Disk = preload("res://journey/checkpoint.gd")
+const Disk = preload("res://core/checkpoint.gd")
 const SIZES := [Vector2i(960,540), Vector2i(1280,720), Vector2i(1600,900), Vector2i(1920,1080)]
 const BINDINGS := {"move_left":"Move left", "move_right":"Move right", "flip":"Turn piece", "soft_drop":"Lower piece", "hard_drop":"Lock piece"}
 const FIXED_KEYS := [KEY_ESCAPE,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_B,KEY_P,KEY_M,KEY_1,KEY_2,KEY_3,KEY_4,KEY_SHIFT,KEY_CTRL,KEY_ALT,KEY_META]

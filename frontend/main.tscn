@@ -4,7 +4,7 @@
 
 [ext_resource type="Script" path="res://console.gd" id="controller"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="hud"]
-[ext_resource type="Script" path="res://link.gd" id="link"]
+[ext_resource type="Script" path="res://core/link.gd" id="link"]
 [ext_resource type="PackedScene" path="res://audio/soundscape.tscn" id="audio"]
 
 [node name="Pleatwake" type="Control"]

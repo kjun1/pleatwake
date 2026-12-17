@@ -1,14 +1,14 @@
 extends Control
 ## Routes controls and native screens. A Rust checkpoint is opaque; only the runtime restores it.
 
-const Disk=preload("res://journey/checkpoint.gd")
-const Memory=preload("res://journey/run_memory.gd")
+const Disk=preload("res://core/checkpoint.gd")
+const Memory=preload("res://core/run_memory.gd")
 @onready var panel=$Cockpit
 @onready var journey=$Journey
 @onready var link=$LocalRuntime
 @onready var audio=$Soundscape
-const Preferences = preload("res://journey/preferences.gd")
-const Profile = preload("res://journey/profile.gd")
+const Preferences = preload("res://core/preferences.gd")
+const Profile = preload("res://core/profile.gd")
 var prefs := Preferences.new()
 var profile := Profile.new()
 var selected_run := ""
