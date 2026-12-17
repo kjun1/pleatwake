@@ -5,7 +5,7 @@ root="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
 cd -- "$stage"
-while IFS=$'\t' read -r actor rig; do
+while IFS=$'\t' read -r actor rig || [[ -n "$actor$rig" ]]; do
     [[ "$actor" =~ ^[a-z][a-z0-9_]*$ && "$rig" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "Invalid source or rig id: $actor $rig" >&2; exit 1; }
     "$root/tools/author-app" libresprite --batch --list-tags --list-layers --format json-array \
         --sheet-type rows --sheet-width 512 --sheet "$actor.png" --data "$actor.json" \
