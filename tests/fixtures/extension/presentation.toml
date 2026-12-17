@@ -1,0 +1,6 @@
+[actors]
+weaver = { rig = "neri", tint = "#a7d8ff" }
+test_foe = { rig = "heron", tint = "#ffffff" }
+
+[relics]
+needle = "edge"
