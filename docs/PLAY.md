@@ -60,7 +60,7 @@ F F
 
 The corner can face any direction and can belong to a larger group. Once Neri is holding a Catch, keep a Cut setup for a **later** lock when the forecast says the enemy will strike. Clear Cut on that lock and Neri spends the Catch to cancel the entire attack, keeping her guard. Clearing Cut early does ordinary damage and leaves the Catch ready. A naturally interruptible attack such as Long Lunge does not cost the Catch.
 
-Only Neri starts with Thread Catch. She can hold one Catch. A Catch first earned on an attack lock cannot parry that same strike; ordinary Fold guard still applies. If Neri came in holding a Catch and spent it, a new corner on that lock can refill it. Both guard and Catch reset between fronts. An extra Fold/Fold entry can make a corner easier, but it also takes space in the bag that could have brought Cut.
+Gale also counts as an attack for a parry or a relic that calls for Cut. It still needs its own matching group. Only Neri starts with Thread Catch. She can hold one Catch. A Catch first earned on an attack lock cannot parry that same strike; ordinary Fold guard still applies. If Neri came in holding a Catch and spent it, a new corner on that lock can refill it. Both guard and Catch reset between fronts. An extra Fold/Fold entry can make a corner easier, but it also takes space in the bag that could have brought Cut.
 
 ## Tailor your pattern deck
 

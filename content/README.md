@@ -20,7 +20,7 @@ To add another front:
 3. Check the definitions and try the new front with the real runtime and presentation. You can preview a stage before adding it to the map. To make it reachable in normal play, add a `battle`, `elite` or `boss` node that names a stage pool containing it, and connect it through a predecessor's `next` list or the map's `starts`. The boss has neither a camp nor an exit.
 
 ```sh
-cargo run --locked -- validate-content content
+just validate
 PLEATWAKE_CONTENT_DIR=content cargo run --locked -- preview reef cutting 8765
 ```
 
@@ -32,7 +32,7 @@ The opening screen reads the eligible loadouts from `[loadouts.<id>]`. A kit's s
 
 The hero selects a puzzle rule: Neri’s Threadwork clears connected groups of at least three, and Lio’s Quick Stitch clears groups of two. In [patterns.toml](rules/patterns.toml), each pattern defines two tile IDs, a shape (`column` or `row`) and optional first-wave damage (`power`). Flip swaps the tiles; a row separates on landing to fill its columns. Tiles can reuse a strike, guard or heal effect with their own match identity and any unique nonzero byte code. For example, Wing carries a Gale strike tile, which does not match a neighboring Cut. Rebinding an entry replaces its pattern and power; honing one changes its power without changing other copies.
 
-Thread Catch banks a parry for a Fold corner; a Cut on a later attack lock can spend it. A natural interrupt or killing blow takes precedence. Bias Cut uses `fold_on_due_intent` and its authored power. First Shear uses `cut_on_first_wave`: a Cut match on the first clear wave strikes once for its authored power. A hero without the listed ability does not gain it from an animation or tile icon.
+Thread Catch banks a parry for a Fold corner; a Cut on a later attack lock can spend it. In these examples Cut includes any strike clear, including Gale. A natural interrupt or killing blow takes precedence. Bias Cut uses `fold_on_due_intent` and its authored power. First Shear uses `cut_on_first_wave`: a Cut match on the first clear wave strikes once for its authored power. A hero without the listed ability does not gain it from an animation or tile icon.
 
 In `[maps.<map>.nodes.<id>]`, `next` lists the offered destinations. Starting choices come from that map's `starts`. Each expedition plan names one map and a difficulty; the crew picker can choose the plan or let the seed select from `run.plans`. The Leeward Passage opens with an outfitter and a wandering patrol instead of the Migration's Shoal fight. Travel runs forward: every map node must be reachable, and every branch must eventually end at a boss. Stages can exist outside the map for rehearsals.
 
@@ -58,12 +58,12 @@ A `learn` reward adds a technique the crew does not yet own. A `dismantle` rewar
 
 ## Validation and schemas
 
-Each TOML file starts with a schema annotation for compatible editors. [The schemas](schemas/) describe the serialized Rust types. `validate-content` uses those same types to read the files and also checks references, locale keys, allowable rig/icon/sound keys, tile codes, placeholders and gameplay constraints such as a positive intent delay. Errors name the offending file or definition.
+Each TOML file starts with a schema annotation for compatible editors. [The schemas](schemas/) describe the serialized Rust types. `validate-content` uses those same types to read the files and also checks references, locale keys, icon choices and rig/sound ID syntax, tile codes, placeholders and gameplay constraints such as a positive intent delay. Run `just scene-check` to resolve the actual rig and audio resources. Errors name the offending file or definition.
 
-When changing a structural type in [content.rs](../src/content.rs), regenerate the checked-in schemas from Rust and run the content tests. No network service or schema registry is required. The checkpoint compatibility stamp covers the exact rules and encounters documents; changing English or a tint alone does not invalidate a saved run. This stamp is not a security signature.
+When changing a structural type in [content.rs](../src/content.rs), [routes.rs](../src/content/routes.rs) or [model.rs](../src/model.rs), regenerate the checked-in schemas from Rust and run the content tests. No network service or schema registry is required. The checkpoint compatibility stamp covers the exact rules and encounters documents; changing English or a tint alone does not invalidate a saved run. This stamp is not a security signature.
 
 ```sh
-cargo run --quiet --locked -- schema | python3 -c 'import json,pathlib,sys; [pathlib.Path("content/schemas",name+".schema.json").write_text(json.dumps(schema,indent=2,ensure_ascii=False)+"\n",encoding="utf-8") for name,schema in json.load(sys.stdin).items()]'
+just schemas
 cargo test --locked --test content
 ```
 
