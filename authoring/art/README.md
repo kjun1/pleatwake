@@ -15,14 +15,14 @@ Each enemy rig has a dedicated `knockout` timeline and an editable **Loose selve
 
 ## Export for the game
 
-For each new rig, add its native document basename and stable rig ID to [rigs.tsv](rigs.tsv), separated by a tab. The shell export and frame import read the same list. Point the actor’s presentation entry at the rig ID. Save the native document, then run [the export script](../../tools/art-export.sh) from the repository root:
+For each new rig, add its native document basename and stable rig ID to [rigs.tsv](rigs.tsv), separated by a tab. The shell export and frame import read the same list. Point the actor’s presentation entry at the rig ID. Save the native document, then run the [complete export recipe](../../justfile) from the repository root:
 
 ```sh
-./tools/art-export.sh
+just art-export
 ```
 
 If `libresprite` is not on your PATH, set `LIBRESPRITE` to its executable. For the official Linux x86_64 AppImage on a machine without FUSE, make the download executable, run it once with `--appimage-extract` in a tools directory, and use the resulting `squashfs-root/AppRun`. Check `--version` before exporting.
 
-Commit the edited native sources and the generated PNG and JSON together. LibreSprite writes each frame rectangle and duration to `frames` and the named, inclusive ranges to `meta.frameTags`. The sheets are untrimmed. Presentation code should use the tag and frame data rather than derive a rectangle or timing from a hard-coded row number. A change to an animation never changes the authoritative combat result.
+Commit the edited native sources and the generated PNG, JSON, SpriteFrames and rig library together. LibreSprite writes each frame rectangle and duration to `frames` and the named, inclusive ranges to `meta.frameTags`. The sheets are untrimmed. Presentation code should use the tag and frame data rather than derive a rectangle or timing from a hard-coded row number. A change to an animation never changes the authoritative combat result.
 
 The [app icon](../../frontend/assets/pleatwake.svg) and [launch wordmark](launch.svg) are original vector artwork. Godot's boot splash takes a PNG; after editing the wordmark in a vector editor, export the 492 × 132 page to `frontend/assets/launch.png` (or run `rsvg-convert authoring/art/launch.svg -o frontend/assets/launch.png` from the repository root). The lettering is drawn as paths and requires no installed font.

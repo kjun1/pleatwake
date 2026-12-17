@@ -12,6 +12,8 @@ Pick a chart or let the seed set your course. Take Neri’s corner-matching crew
 
 ## Develop
 
+Start with the [developer handbook](docs/README.md), [change guide](docs/development/change-guide.md) or [contribution workflow](CONTRIBUTING.md).
+
 Pleatwake uses Rust/Bevy ECS, Godot 4.5.1 and an authored TOML catalog. Start with rustup and mise installed:
 
 ```sh
@@ -25,6 +27,6 @@ mise exec -- just play
 
 Use the [production guide](docs/production.md) to edit layered LibreSprite artwork and LMMS projects, export assets, preview individual animations or encounters, use the headless Dev Container, and package the Linux player. [Content definitions](content/README.md) explain how to add encounters and deck edits with existing mechanics. The [protocol reference](docs/protocol.md) is for tools that play the headless game.
 
-[Current product direction and roadmap](https://github.com/kjun1/pleatwake/discussions/48) · [M4: Product Structure](https://github.com/kjun1/pleatwake/milestone/9) · [Identity and design decisions](https://github.com/kjun1/pleatwake/discussions/36) · [Issues](https://github.com/kjun1/pleatwake/issues) · [Project board](https://github.com/users/kjun1/projects/2) · [Development and releases](AGENTS.md)
+[Current product direction and roadmap](https://github.com/kjun1/pleatwake/discussions/48) · [M5: Development Foundation](https://github.com/kjun1/pleatwake/milestone/10) · [Identity and design decisions](https://github.com/kjun1/pleatwake/discussions/36) · [Issues](https://github.com/kjun1/pleatwake/issues) · [Project board](https://github.com/users/kjun1/projects/2) · [Agent instructions](AGENTS.md)
 
 All rights reserved for new original project material. See the [copyright notice](LICENSE) for the scope, previously MIT-licensed material, and third-party licenses.
