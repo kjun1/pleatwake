@@ -3,11 +3,8 @@
 use pleatwake::protocol::Session;
 use serde_json::{Value, json};
 
-fn send(game: &mut Session, input: Value) -> Value {
-    let response = game.handle(&input.to_string());
-    assert_eq!(response["ok"], true, "{input}: {response}");
-    response
-}
+mod common;
+use common::send;
 
 fn travel(game: &mut Session, id: &str) -> Value {
     send(game, json!({"op":"choose_node","node":id}))["snapshot"].take()
