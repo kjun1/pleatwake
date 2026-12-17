@@ -15,7 +15,7 @@ const WINS := {
 	{"node":"mantle_front","pairs":["","L","","","","","R","L"]}]
 }
 const NUMBER_KEYS := [KEY_1,KEY_2,KEY_3,KEY_4]
-const DISK=preload("res://journey/checkpoint.gd")
+const DISK=preload("res://core/checkpoint.gd")
 var game=preload("res://main.tscn").instantiate()
 var deadline:=0
 var seen:Dictionary={}
@@ -79,7 +79,7 @@ func _click(button:Button)->void:
 	root.push_input(e,true)
 
 func _drain()->void:
-	while game.link.pending or not game.actions.is_empty() or game.ticket!="" or game.save_due:await process_frame
+	while game.link.pending or not game.controls.actions.is_empty() or game.ticket!="" or game.save_due:await process_frame
 
 func _refresh_seed(seed_value:int, expedition:="migration")->void:
 	await _drain()
@@ -226,6 +226,14 @@ func _play()->void:
 	_key(KEY_O)
 	if game.menu!="settings":_fail("Settings not reachable on title.");return
 	var settings=game.journey.get_node("%Settings")
+	settings.get_node("%Size").select(0)
+	settings.get_node("%Size").item_selected.emit(0)
+	await process_frame
+	if game.Preferences.new().resolution != 0 or root.size != Vector2i(960, 540):
+		_fail("Window size was not applied and saved.");return
+	settings.get_node("%Size").select(1)
+	settings.get_node("%Size").item_selected.emit(1)
+	await process_frame
 	settings.get_node("%Music").value=-12
 	settings.get_node("%Master").value=-4
 	settings.key_buttons["hard_drop"].pressed.emit()

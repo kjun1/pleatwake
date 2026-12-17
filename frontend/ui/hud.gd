@@ -8,7 +8,6 @@ const RELIC_ART = preload("res://ui/relic_art.gd")
 const CHIPS = preload("res://ui/chips.gd")
 var state := {}
 var legal := []
-var fresh := true
 var paused := true
 var muted := false
 var offline := ""
@@ -31,7 +30,7 @@ func _ready() -> void:
 	refresh_menu()
 
 func show_bindings() -> void:
-	const Preferences = preload("res://journey/preferences.gd")
+	const Preferences = preload("res://core/preferences.gd")
 	for binding in Preferences.BINDINGS:
 		var first:String=Preferences.key_label(binding).get_slice(" / ",0)
 		var node:Button={"move_left":%Left,"move_right":%Right,"flip":%Flip,"soft_drop":%Lower,"hard_drop":%Lock}[binding]

@@ -2,7 +2,7 @@ extends RefCounted
 ## The profile owns finished voyages and the kits they unlock, never a live build.
 
 const PATH := "user://profile.json"
-const Disk = preload("res://journey/checkpoint.gd")
+const Disk = preload("res://core/checkpoint.gd")
 var voyages: Array = []
 var crews: Array = []
 var kits: Array = []
