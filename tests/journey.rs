@@ -3,11 +3,8 @@
 use pleatwake::protocol::Session;
 use serde_json::{Value, json};
 
-fn send(game: &mut Session, request: Value) -> Value {
-    let reply = game.handle(&request.to_string());
-    assert_eq!(reply["ok"], true, "{request}: {reply}");
-    reply
-}
+mod common;
+use common::send;
 
 fn save(game: &mut Session) -> String {
     send(game, json!({"op":"save"}))["checkpoint"]

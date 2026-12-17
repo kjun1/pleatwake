@@ -83,6 +83,7 @@ fn catalog_rejects_broken_references_and_unusable_definitions() {
             "Remove entry #{pair}",
             "placeholder",
         ),
+        (3, "[cues]", "[cues]\nBadName = \"cut\"", "invalid cue id"),
         (3, "#78d8ca", "#xxxdca", "tint"),
         (3, "rig = \"heron\"", "rig = \"bad/path\"", "invalid actor"),
         (3, "icon = \"slash\"", "icon = \"absent\"", "invalid icon"),
