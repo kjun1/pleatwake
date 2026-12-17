@@ -12,6 +12,9 @@ var game: Control
 var checked_snapshot:=false
 
 func _ready() -> void:
+	var frames := OS.get_environment("PLEATWAKE_CAPTURE_FRAMES").to_int()
+	if frames > 0:
+		_stop_after_capture(frames)
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty():
 		args=selection.split(" ",false)
@@ -40,6 +43,15 @@ func _ready() -> void:
 		_encounter()
 	else:
 		_error("Unknown preview: "+" ".join(args))
+
+func _stop_after_capture(frames: int) -> void:
+	# Movie mode needs a few more audio frames to retire active playback objects.
+	for frame in frames + 1:
+		await get_tree().process_frame
+	%Score.stop()
+	if is_instance_valid(game):
+		game.process_mode = Node.PROCESS_MODE_DISABLED
+		game.audio.stop_all()
 
 func _character(requested: String) -> void:
 	var id:=subject

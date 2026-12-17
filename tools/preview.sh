@@ -27,8 +27,12 @@ if [[ ${PLEATWAKE_CAPTURE:-0} == 1 ]]; then
     # IDs can be supplied on the CLI; do not interpret them as paths.
     stem=$(printf '%s-' "$@" | tr -c '[:alnum:]_-' '_')
     stem=${stem%-}
-    if tools/godot --path frontend --write-movie "$tmp/take.avi" --fixed-fps 30 --quit-after 100 res://dev/preview.tscn -- "$@" &&
-        ffmpeg -nostdin -v error -y -i "$tmp/take.avi" -c:v libx264 -pix_fmt yuv420p -c:a aac "$output/$stem.mp4" &&
+    # Record extra mixer frames for shutdown, then trim them from the deliverable.
+    export PLEATWAKE_CAPTURE_FRAMES=100
+    fps=30
+    duration=$(LC_ALL=C awk -v frames="$PLEATWAKE_CAPTURE_FRAMES" -v fps="$fps" 'BEGIN {printf "%.6f", frames / fps}')
+    if tools/godot --path frontend --write-movie "$tmp/take.avi" --fixed-fps "$fps" --quit-after "$((PLEATWAKE_CAPTURE_FRAMES + 10))" res://dev/preview.tscn -- "$@" &&
+        ffmpeg -nostdin -v error -y -i "$tmp/take.avi" -t "$duration" -c:v libx264 -pix_fmt yuv420p -c:a aac "$output/$stem.mp4" &&
         ffmpeg -nostdin -v error -y -ss 1 -i "$tmp/take.avi" -frames:v 1 "$output/$stem.png"; then
         rm -rf -- "$tmp"
         echo "Captured $output/$stem.{mp4,png}"
