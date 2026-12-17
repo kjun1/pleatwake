@@ -40,6 +40,6 @@ Follow [screen ownership](../architecture/README.md#screens) and [source paths](
 
 ## Debug a failed edit
 
-* If a definition loads in preview but the picker omits it, check the loadout, unlock thresholds and run.plans. Compare `just validate` with the actual PLEATWAKE_CONTENT_DIR. A running server retains the catalog it opened.
+* If a definition loads in preview but the picker omits it, check the loadout, unlock thresholds and run.plans. By default `just validate` checks the checkout and `just play` uses the embedded catalog. If you exported PLEATWAKE_CONTENT_DIR, run `just validate "$PLEATWAKE_CONTENT_DIR"` to check the directory used by the player. The encounter preview always selects the checkout catalog. A running server retains the catalog it opened.
 * If an action is rejected, record the last successful snapshot, legal list, active draw ID and outstanding ticket. Replay its JSON inputs with `just simulate`. Check core/link.gd for connection failures and console.gd for deferred saves.
 * If the rule works headlessly but a resource is missing, inspect `cargo run --locked -- presentation` and the import log from `just scene-check`. Verify the registry key, actual resource path, UID and export filter before editing game rules.

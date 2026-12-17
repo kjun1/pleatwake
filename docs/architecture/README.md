@@ -76,7 +76,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
   [*] --> Falling
-  Falling --> Falling: move, flip or tick without lock
+  Falling --> Falling: move, flip, soft drop or tick without lock
   Falling --> Lock: hard drop or blocked descent
   Lock --> Waves
   Waves --> Waves: clear and compact
@@ -123,7 +123,8 @@ sequenceDiagram
   participant S as Session
   participant G as Game
   Link->>S: snapshot on open
-  S-->>UI: catalog choices via Link
+  S-->>Link: initial observation and catalog choices
+  Link-->>UI: observed signal
   UI->>Link: new or one action
   Link->>S: JSON request
   S->>G: validate and apply
